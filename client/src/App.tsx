@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Calendar, Clock, Car, CreditCard, Briefcase, Plane, PlusCircle } from 'lucide-react';
 
@@ -22,11 +23,6 @@ const App = () => {
     time: '',
     serviceType: 'Corporate Transport',
   });
-  const [currentAccountType, setCurrentAccountType] = useState('Corporate Transport');
-
-  const handleAccountTypeSwitch = (type) => {
-    setCurrentAccountType(type);
-  };
 
   // Placeholder for map functionality - in a real app, this would be a map library
   const MapDisplay = ({ pickup, destination }) => (
@@ -45,7 +41,7 @@ const App = () => {
   );
 
   // Booking Form Component
-  const BookingForm = ({ bookingDetails, setBookingDetails, setActiveSection, currentAccountType }) => {
+  const BookingForm = ({ bookingDetails, setBookingDetails, setActiveSection }) => {
     // Create refs for input elements to manage focus
     const pickupInputRef = useRef(null);
     const destinationInputRef = useRef(null);
@@ -91,36 +87,33 @@ const App = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
             <label htmlFor="pickup" className="block text-sm font-medium text-gray-700 mb-1">
-              <MapPin className="inline-block w-4 h-4 mr-1 text-gray-500" />
-              {currentAccountType === 'Pharmacy Deliveries' ? 'Pharmacy Location' : 'Pickup Location'}
+              <MapPin className="inline-block w-4 h-4 mr-1 text-gray-500" />Pick-up Location
             </label>
             <input
-              ref={pickupInputRef}
               type="text"
               id="pickup"
               name="pickup"
               value={bookingDetails.pickup}
               onChange={handleChange}
-              placeholder={currentAccountType === 'Pharmacy Deliveries' ? 'Enter pharmacy address' : 'Enter pickup address'}
+              placeholder="e.g., 123 Main St, City"
               required
+              ref={pickupInputRef} // Attach ref
               className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200"
             />
           </div>
-
           <div>
             <label htmlFor="destination" className="block text-sm font-medium text-gray-700 mb-1">
-              <MapPin className="inline-block w-4 h-4 mr-1 text-gray-500" />
-              {currentAccountType === 'Pharmacy Deliveries' ? 'Delivery Address' : 'Destination'}
+              <MapPin className="inline-block w-4 h-4 mr-1 text-gray-500" />Destination
             </label>
             <input
-              ref={destinationInputRef}
               type="text"
               id="destination"
               name="destination"
               value={bookingDetails.destination}
               onChange={handleChange}
-              placeholder={currentAccountType === 'Pharmacy Deliveries' ? 'Enter delivery address' : 'Enter destination address'}
+              placeholder="e.g., 456 Oak Ave, City"
               required
+              ref={destinationInputRef} // Attach ref
               className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200"
             />
           </div>
@@ -186,7 +179,7 @@ const App = () => {
             </button>
             <button
               type="button"
-              onClick={()={() => handleServiceTypeChange('NEMT')}
+              onClick={() => handleServiceTypeChange('NEMT')}
               className={`flex flex-col items-center justify-center p-4 rounded-lg border-2 ${
                 bookingDetails.serviceType === 'NEMT' ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-white'
               } hover:border-blue-400 transition duration-200`}
@@ -346,35 +339,6 @@ const App = () => {
 
   return (
     <div className="min-h-screen flex flex-col items-center p-4" style={{ backgroundColor: colors.lightBackground, fontFamily: 'Inter, sans-serif' }}>
-      {/* Account Type Selector */}
-      <div className="bg-white border-b border-gray-200 w-full max-w-4xl rounded-lg shadow-md mb-8">
-        <div className="px-4 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <span className="text-sm font-medium text-gray-700">Service Type:</span>
-              <div className="flex space-x-2">
-                {['Corporate Transport', 'Airport Transport', 'NEMT', 'Pharmacy Deliveries'].map((type) => (
-                  <button
-                    key={type}
-                    onClick={() => handleAccountTypeSwitch(type)}
-                    className={`px-3 py-1 rounded-full text-sm font-medium transition ${
-                      currentAccountType === type
-                        ? 'text-white'
-                        : 'text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200'
-                    }`}
-                    style={{
-                      backgroundColor: currentAccountType === type ? colors.callToAction : undefined,
-                    }}
-                  >
-                    {type}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Header */}
       <header className="w-full max-w-4xl bg-white rounded-lg shadow-md p-4 mb-8 flex flex-col sm:flex-row sm:justify-between items-center">
         <div className="flex justify-center sm:justify-start items-center mb-4 sm:mb-0 w-full sm:w-auto h-20 sm:h-24"> {/* Logo container with explicit height */}
@@ -388,7 +352,7 @@ const App = () => {
                 <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 183.7353,178.36059 c 0,-0.49094 -0.0584,-0.97019 -0.17534,-1.43775 -0.11688,-0.47925 -0.30391,-0.9059 -0.56107,-1.27996 -0.24546,-0.37404 -0.57276,-0.67212 -0.98188,-0.8942 -0.40912,-0.23379 -0.90006,-0.35068 -1.47282,-0.35068 -0.45587,0 -0.88253,0.076 -1.27995,0.22793 -0.38574,0.15196 -0.71888,0.38574 -0.99942,0.70135 -0.28054,0.3156 -0.50263,0.72472 -0.66628,1.22735 -0.16365,0.50263 -0.24547,1.10462 -0.24547,1.80596 0,0.45588 0.0467,0.91759 0.14027,1.38516 0.1052,0.46756 0.28054,0.89421 0.52601,1.27995 0.24547,0.38574 0.57276,0.70135 0.98188,0.94682 0.40912,0.23378 0.92343,0.35066 1.54296,0.35066 0.57276,0 1.0637,-0.11688 1.47282,-0.35066 0.40912,-0.23379 0.73642,-0.5377 0.98188,-0.91175 0.25716,-0.37405 0.44419,-0.79486 0.56107,-1.26242 0.1169,-0.47926 0.17534,-0.95851 0.17534,-1.43776 z m 3.12098,0 c 0,0.87668 -0.14611,1.71245 -0.43834,2.50731 -0.28053,0.79486 -0.68965,1.4962 -1.22735,2.10403 -0.53769,0.60783 -1.19813,1.09293 -1.98129,1.4553 -0.78317,0.35066 -1.67154,0.526 -2.66511,0.526 -0.99357,0 -1.88194,-0.17534 -2.66511,-0.526 -0.78316,-0.36237 -1.4436,-0.84747 -1.9813,-1.4553 -0.53769,-0.60783 -0.95266,-1.30917 -1.24488,-2.10403 -0.28054,-0.79486 -0.42081,-1.63063 -0.42081,-2.50731 0,-0.87668 0.14027,-1.71245 0.42081,-2.5073 0.29222,-0.79486 0.70719,-1.4962 1.24488,-2.10404 0.5377,-0.60783 1.19814,-1.08708 1.9813,-1.43775 0.78317,-0.36236 1.67154,-0.54354 2.66511,-0.54354 0.99357,0 1.88194,0.18118 2.66511,0.54354 0.78316,0.35067 1.4436,0.82992 1.98129,1.43775 0.5377,0.60784 0.94682,1.30918 1.22735,2.10404 0.29222,0.79485 0.43834,1.63062 0.43834,2.5073 z" id="path151" />
                 <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 169.2131,172.11863 h 3.12098 v 12.48393 h -3.12098 z" id="path152" />
                 <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 158.12749,172.11863 h 9.64348 v 2.41964 h -3.26125 v 10.06429 h -3.12098 v -10.06429 h -3.26125 z" id="path153" />
-                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 151.19732,172.11863 h 3.22618 l 4.71654,12.48393 h-3.34891 l -0.63122,-1.96377 h -4.61134 l -0.6312,1.96377 h -3.33139 z m 3.20864,8.20572 -1.54295,-5.15488 h -0.035 l -1.54296,5.15488 z" id="path154" />
+                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 151.19732,172.11863 h 3.22618 l 4.71654,12.48393 h -3.34891 l -0.63122,-1.96377 h -4.61134 l -0.6312,1.96377 h -3.33139 z m 3.20864,8.20572 -1.54295,-5.15488 h -0.035 l -1.54296,5.15488 z" id="path154" />
                 <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 137.95506,172.11863 h 9.64348 v 2.41964 h -3.26124 v 10.06429 h -3.12099 v -10.06429 h -3.26125 z" id="path155" />
                 <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 129.70989,177.79952 h 2.85797 c 0.50263,-0.0117 0.9059,-0.14613 1.20982,-0.40328 0.30391,-0.26885 0.45587,-0.6955 0.45587,-1.27995 0,-0.58446 -0.15196,-1.00526 -0.45587,-1.26242 -0.30392,-0.26885 -0.70719,-0.40911 -1.20982,-0.4208 h -2.85797 z m -3.12099,-5.68089 h 6.24196 c 1.40269,0 2.50730,0.33314 3.31386,0.99941 0.80654,0.66628 1.20981,1.70077 1.20981,3.10345 0,0.80655 -0.23378,1.51374 -0.70134,2.12157 -0.46756,0.59614 -1.09293,1.0111 -1.87610,1.24489 l 2.85798,5.01461 h -3.48919 l -2.4547,-4.48861 h -1.98129 v 4.48861 h -3.12099 z" id="path156" />
                 <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 121.74374,178.36059 c 0,-0.49094 -0.0584,-0.97019 -0.17533,-1.43775 -0.11689,-0.47925 -0.30392,-0.9059 -0.56107,-1.27996 -0.24548,-0.37404 -0.57277,-0.67212 -0.98189,-0.8942 -0.40912,-0.23379 -0.90006,-0.35068 -1.47282,-0.35068 -0.45587,0 -0.88253,0.076 -1.27996,0.22793 -0.38573,0.15196 -0.71887,0.38574 -0.99941,0.70135 -0.28054,0.3156 -0.50262,0.72472 -0.66628,1.22735 -0.16364,0.50263 -0.24546,1.10462 -0.24546,1.80596 0,0.45588 0.0467,0.91759 0.14026,1.38516 0.1052,0.46756 0.28054,0.89421 0.52601,1.27995 0.24547,0.38574 0.57276,0.70135 0.98188,0.94682 0.40912,0.23378 0.92344,0.35066 1.54296,0.35066 0.57276,0 1.0637,-0.11688 1.47282,-0.35066 0.40912,-0.23379 0.73641,-0.5377 0.98189,-0.91175 0.25715,-0.37405 0.44418,-0.79486 0.56107,-1.26242 0.11689,-0.47926 0.17533,-0.95851 0.17533,-1.43776 z m 3.12099,0 c 0,0.87668 -0.14612,1.71245 -0.43834,2.50731 -0.28054,0.79486 -0.68966,1.4962 -1.22735,2.10403 -0.5377,0.60783 -1.19814,1.09293 -1.9813,1.4553 -0.78317,0.35066 -1.67154,0.526 -2.66511,0.526 -0.99357,0 -1.88195,-0.17534 -2.66511,-0.526 -0.78316,-0.36237 -1.4436,-0.84747 -1.98129,-1.4553 -0.5377,-0.60783 -0.95266,-1.30917 -1.24489,-2.10403 -0.28054,-0.79486 -0.42081,-1.63063 -0.42081,-2.50731 0,-0.87668 0.14027,-1.71245 0.42081,-2.5073 0.29223,-0.79486 0.70719,-1.4962 1.24489,-2.10404 0.53769,-0.60783 1.19813,-1.08708 1.98129,-1.43775 0.78316,-0.36236 1.67154,-0.54354 2.66511,-0.54354 0.99357,0 1.88194,0.18118 2.66511,0.54354 0.78316,0.35067 1.4436,0.82992 1.9813,1.43775 0.53769,0.60784 0.94681,1.30918 1.22735,2.10404 0.29222,0.79485 0.43834,1.63062 0.43834,2.5073 z" id="path157" />
@@ -408,7 +372,7 @@ const App = () => {
               activeSection === 'book' ? 'bg-blue-100 text-blue-700' : 'text-gray-700 hover:bg-gray-100'
             } transition duration-200`}
           >
-            {currentAccountType === 'Pharmacy Deliveries' ? 'Request Delivery' : 'Book a Ride'}
+            Book a Ride
           </button>
           <button
             onClick={() => setActiveSection('tracking')}
@@ -416,7 +380,7 @@ const App = () => {
               activeSection === 'tracking' ? 'bg-blue-100 text-blue-700' : 'text-gray-700 hover:bg-gray-100'
             } transition duration-200`}
           >
-            {currentAccountType === 'Pharmacy Deliveries' ? 'Track Delivery' : 'Tracking'}
+            Tracking
           </button>
           <button
             onClick={() => setActiveSection('payment')}
@@ -436,7 +400,6 @@ const App = () => {
             bookingDetails={bookingDetails}
             setBookingDetails={setBookingDetails}
             setActiveSection={setActiveSection}
-            currentAccountType={currentAccountType}
           />
         )}
         {activeSection === 'tracking' && (

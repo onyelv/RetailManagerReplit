@@ -25,34 +25,34 @@ export interface IStorage {
   // User operations (mandatory for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
-
+  
   // Project operations
   getProjects(): Promise<(Project & { manager: User; createdBy: User })[]>;
   getProject(id: number): Promise<(Project & { manager: User; createdBy: User; budgetCategories: BudgetCategory[] }) | undefined>;
   createProject(project: InsertProject): Promise<Project>;
   updateProject(id: number, updates: Partial<Project>): Promise<Project>;
   deleteProject(id: number): Promise<void>;
-
+  
   // Budget operations
   getBudgetCategories(projectId: number): Promise<BudgetCategory[]>;
   createBudgetCategory(category: InsertBudgetCategory): Promise<BudgetCategory>;
   updateBudgetCategory(id: number, updates: Partial<BudgetCategory>): Promise<BudgetCategory>;
-
+  
   // Budget approval operations
   getBudgetApprovals(): Promise<(BudgetApproval & { requestedBy: User; project: Project })[]>;
   createBudgetApproval(approval: InsertBudgetApproval): Promise<BudgetApproval>;
   updateBudgetApproval(id: number, updates: Partial<BudgetApproval>): Promise<BudgetApproval>;
-
+  
   // Resource allocation operations
   getResourceAllocations(projectId?: number): Promise<(ResourceAllocation & { user: User; project: Project })[]>;
   createResourceAllocation(allocation: InsertResourceAllocation): Promise<ResourceAllocation>;
   updateResourceAllocation(id: number, updates: Partial<ResourceAllocation>): Promise<ResourceAllocation>;
   deleteResourceAllocation(id: number): Promise<void>;
-
+  
   // Activity operations
   getActivities(limit?: number): Promise<(Activity & { user: User; project?: Project })[]>;
   createActivity(activity: InsertActivity): Promise<Activity>;
-
+  
   // Dashboard metrics
   getDashboardMetrics(): Promise<{
     totalBudget: string;
@@ -60,11 +60,10 @@ export interface IStorage {
     budgetUtilization: number;
     teamMembers: number;
   }>;
-
+  
   // Users for management
   getAllUsers(): Promise<User[]>;
   updateUserRole(id: string, role: string): Promise<User>;
-  updateUserAccountType(id: string, accountType: string): Promise<User>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -328,15 +327,6 @@ export class DatabaseStorage implements IStorage {
     const [updated] = await db
       .update(users)
       .set({ role, updatedAt: new Date() })
-      .where(eq(users.id, id))
-      .returning();
-    return updated;
-  }
-
-  async updateUserAccountType(id: string, accountType: string): Promise<User> {
-    const [updated] = await db
-      .update(users)
-      .set({ accountType, updatedAt: new Date() })
       .where(eq(users.id, id))
       .returning();
     return updated;

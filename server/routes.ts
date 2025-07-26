@@ -7,7 +7,6 @@ import {
   insertBudgetCategorySchema,
   insertBudgetApprovalSchema,
   insertResourceAllocationSchema,
-  updateUserAccountTypeSchema,
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -316,27 +315,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating user role:", error);
       res.status(500).json({ message: "Failed to update user role" });
-    }
-  });
-
-  app.put('/api/users/account-type', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const { accountType } = updateUserAccountTypeSchema.parse(req.body);
-      
-      const user = await storage.updateUserAccountType(userId, accountType);
-      
-      // Create activity log
-      await storage.createActivity({
-        userId: req.user.claims.sub,
-        action: "account_type_updated",
-        description: `Updated account type to ${accountType}`,
-      });
-      
-      res.json(user);
-    } catch (error) {
-      console.error("Error updating account type:", error);
-      res.status(500).json({ message: "Failed to update account type" });
     }
   });
 
