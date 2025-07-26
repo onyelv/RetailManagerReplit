@@ -186,7 +186,7 @@ const App = () => {
             </button>
             <button
               type="button"
-              onClick={()={() => handleServiceTypeChange('NEMT')}
+              onClick={() => handleServiceTypeChange('NEMT')}
               className={`flex flex-col items-center justify-center p-4 rounded-lg border-2 ${
                 bookingDetails.serviceType === 'NEMT' ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-white'
               } hover:border-blue-400 transition duration-200`}
