@@ -73,6 +73,7 @@ const App = () => {
               {currentAccountType === 'Pharmacy Deliveries' ? 'Pharmacy Location' : 'Pickup Location'}
             </label>
             <input
+              key="pickup-input"
               type="text"
               id="pickup"
               name="pickup"
@@ -90,6 +91,7 @@ const App = () => {
               {currentAccountType === 'Pharmacy Deliveries' ? 'Delivery Address' : 'Destination'}
             </label>
             <input
+              key="destination-input"
               type="text"
               id="destination"
               name="destination"
