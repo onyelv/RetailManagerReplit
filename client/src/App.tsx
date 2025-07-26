@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Calendar, Clock, Car, CreditCard, Briefcase, Plane, PlusCircle } from 'lucide-react';
 
 // Define the color palette based on a professional corporate transportation aesthetic
@@ -12,21 +12,135 @@ const colors = {
   grayText: '#6B7280', // Tailwind's gray-500 for secondary text
 };
 
-// Placeholder for map functionality - in a real app, this would be a map library
-const MapDisplay = ({ pickup, destination }) => (
-  <div className="w-full h-64 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 text-sm border border-gray-300 shadow-inner">
-    <p>Interactive Map Placeholder</p>
-    {pickup && destination && (
-      <p className="absolute top-4 text-center">
-        From: <span className="font-semibold">{pickup || 'Point A'}</span> to:{' '}
-        <span className="font-semibold">{destination || 'Point B'}</span>
-      </p>
-    )}
-    <div className="absolute bottom-4 text-xs text-gray-600">
-      (Map integration with actual routing would go here)
+// Interactive Map with Routing
+const MapDisplay = ({ pickup, destination }) => {
+  const mapRef = useRef(null);
+  const mapInstanceRef = useRef(null);
+  const [routeInfo, setRouteInfo] = useState({ distance: '', duration: '' });
+
+  useEffect(() => {
+    if (!mapRef.current || mapInstanceRef.current) return;
+
+    // Initialize map
+    const map = L.map(mapRef.current).setView([40.7128, -74.0060], 12); // Default to NYC
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    mapInstanceRef.current = map;
+
+    return () => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!mapInstanceRef.current || !pickup || !destination) return;
+
+    const geocodeAndRoute = async () => {
+      try {
+        // Geocode pickup location
+        const pickupResponse = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(pickup)}&limit=1`
+        );
+        const pickupData = await pickupResponse.json();
+
+        // Geocode destination location
+        const destResponse = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(destination)}&limit=1`
+        );
+        const destData = await destResponse.json();
+
+        if (pickupData.length === 0 || destData.length === 0) {
+          console.error('Could not geocode one or both addresses');
+          return;
+        }
+
+        const pickupLat = parseFloat(pickupData[0].lat);
+        const pickupLon = parseFloat(pickupData[0].lon);
+        const destLat = parseFloat(destData[0].lat);
+        const destLon = parseFloat(destData[0].lon);
+
+        // Clear existing markers and routes
+        mapInstanceRef.current.eachLayer((layer) => {
+          if (layer instanceof L.Marker || layer instanceof L.Polyline) {
+            mapInstanceRef.current.removeLayer(layer);
+          }
+        });
+
+        // Add markers
+        const pickupMarker = L.marker([pickupLat, pickupLon])
+          .addTo(mapInstanceRef.current)
+          .bindPopup(`<b>Pickup:</b> ${pickup}`);
+
+        const destMarker = L.marker([destLat, destLon])
+          .addTo(mapInstanceRef.current)
+          .bindPopup(`<b>Destination:</b> ${destination}`);
+
+        // Get route from OSRM
+        const routeResponse = await fetch(
+          `https://router.project-osrm.org/route/v1/driving/${pickupLon},${pickupLat};${destLon},${destLat}?overview=full&geometries=geojson`
+        );
+        const routeData = await routeResponse.json();
+
+        if (routeData.routes && routeData.routes.length > 0) {
+          const route = routeData.routes[0];
+          const coordinates = route.geometry.coordinates.map(coord => [coord[1], coord[0]]);
+
+          // Add route polyline
+          L.polyline(coordinates, { color: '#3B82F6', weight: 4, opacity: 0.8 })
+            .addTo(mapInstanceRef.current);
+
+          // Update route info
+          const distance = (route.distance / 1000).toFixed(1); // Convert to km
+          const duration = Math.round(route.duration / 60); // Convert to minutes
+          setRouteInfo({
+            distance: `${distance} km`,
+            duration: `${duration} min`
+          });
+
+          // Fit map to show entire route
+          const bounds = L.latLngBounds(coordinates);
+          mapInstanceRef.current.fitBounds(bounds, { padding: [20, 20] });
+        }
+      } catch (error) {
+        console.error('Error creating route:', error);
+      }
+    };
+
+    geocodeAndRoute();
+  }, [pickup, destination]);
+
+  return (
+    <div className="w-full">
+      <div 
+        ref={mapRef} 
+        className="w-full h-64 rounded-lg border border-gray-300 shadow-inner"
+        style={{ zIndex: 1 }}
+      />
+      {pickup && destination && (
+        <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+          <div className="flex justify-between items-center text-sm">
+            <div>
+              <span className="font-semibold text-blue-800">Route:</span>
+              <span className="text-blue-600 ml-2">{pickup} → {destination}</span>
+            </div>
+            {routeInfo.distance && (
+              <div className="text-blue-600">
+                <span className="font-semibold">{routeInfo.distance}</span> • <span className="font-semibold">{routeInfo.duration}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
-  </div>
-);
+  );
+};
 
 // Booking Form Component
 const BookingForm = ({ bookingDetails, setBookingDetails, setActiveSection, currentAccountType }) => {
