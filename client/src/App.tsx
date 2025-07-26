@@ -12,40 +12,24 @@ const colors = {
   grayText: '#6B7280', // Tailwind's gray-500 for secondary text
 };
 
-// Main App Component
-const App = () => {
-  const [activeSection, setActiveSection] = useState('book'); // 'book', 'tracking', 'payment'
-  const [bookingDetails, setBookingDetails] = useState({
-    pickup: '',
-    destination: '',
-    date: '',
-    time: '',
-    serviceType: 'Corporate Transport',
-  });
-  const [currentAccountType, setCurrentAccountType] = useState('Corporate Transport');
-
-  const handleAccountTypeSwitch = (type) => {
-    setCurrentAccountType(type);
-  };
-
-  // Placeholder for map functionality - in a real app, this would be a map library
-  const MapDisplay = ({ pickup, destination }) => (
-    <div className="w-full h-64 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 text-sm border border-gray-300 shadow-inner">
-      <p>Interactive Map Placeholder</p>
-      {pickup && destination && (
-        <p className="absolute top-4 text-center">
-          From: <span className="font-semibold">{pickup || 'Point A'}</span> to:{' '}
-          <span className="font-semibold">{destination || 'Point B'}</span>
-        </p>
-      )}
-      <div className="absolute bottom-4 text-xs text-gray-600">
-        (Map integration with actual routing would go here)
-      </div>
+// Placeholder for map functionality - in a real app, this would be a map library
+const MapDisplay = ({ pickup, destination }) => (
+  <div className="w-full h-64 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 text-sm border border-gray-300 shadow-inner">
+    <p>Interactive Map Placeholder</p>
+    {pickup && destination && (
+      <p className="absolute top-4 text-center">
+        From: <span className="font-semibold">{pickup || 'Point A'}</span> to:{' '}
+        <span className="font-semibold">{destination || 'Point B'}</span>
+      </p>
+    )}
+    <div className="absolute bottom-4 text-xs text-gray-600">
+      (Map integration with actual routing would go here)
     </div>
-  );
+  </div>
+);
 
-  // Booking Form Component
-  const BookingForm = ({ bookingDetails, setBookingDetails, setActiveSection, currentAccountType }) => {
+// Booking Form Component
+const BookingForm = ({ bookingDetails, setBookingDetails, setActiveSection, currentAccountType }) => {
     const handleChange = (e) => {
       const { name, value } = e.target;
       setBookingDetails((prev) => ({ ...prev, [name]: value }));
@@ -185,10 +169,10 @@ const App = () => {
         </button>
       </form>
     );
-  };
+};
 
-  // Tracking Display Component
-  const TrackingDisplay = ({ bookingDetails, setActiveSection }) => {
+// Tracking Display Component
+const TrackingDisplay = ({ bookingDetails, setActiveSection }) => {
     // Mock tracking data
     const [driverStatus, setDriverStatus] = useState('On the way');
     const [eta, setEta] = useState('Est. arrival 11:30 AM');
@@ -219,10 +203,10 @@ const App = () => {
         </button>
       </div>
     );
-  };
+};
 
-  // Payment Form Component
-  const PaymentForm = ({ setActiveSection }) => {
+// Payment Form Component
+const PaymentForm = ({ setActiveSection }) => {
     const [paymentDetails, setPaymentDetails] = useState({
       cardNumber: '',
       expiry: '',
@@ -320,6 +304,22 @@ const App = () => {
         </button>
       </div>
     );
+};
+
+// Main App Component
+const App = () => {
+  const [activeSection, setActiveSection] = useState('book'); // 'book', 'tracking', 'payment'
+  const [bookingDetails, setBookingDetails] = useState({
+    pickup: '',
+    destination: '',
+    date: '',
+    time: '',
+    serviceType: 'Corporate Transport',
+  });
+  const [currentAccountType, setCurrentAccountType] = useState('Corporate Transport');
+
+  const handleAccountTypeSwitch = (type) => {
+    setCurrentAccountType(type);
   };
 
   return (
