@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MapPin, Calendar, Clock, Car, CreditCard, Briefcase, Plane, PlusCircle } from 'lucide-react';
 
 // Define the color palette based on a professional corporate transportation aesthetic
