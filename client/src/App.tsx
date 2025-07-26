@@ -1,414 +1,557 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { MapPin, Calendar, Clock, Car, CreditCard, Briefcase, Plane, PlusCircle } from 'lucide-react';
+import { MapPin, Calendar, Clock, Car, CreditCard, Briefcase, Plane, PlusCircle, Heart, Pill, Building2, Users } from 'lucide-react';
 
 // Define the color palette based on a professional corporate transportation aesthetic
 const colors = {
-  primaryDark: '#2A2B2A', // Dark grey/black for backgrounds and text
-  secondaryAccent: '#5E4955', // Eggplant, a subtle accent
-  lightBackground: '#F5F5F5', // Light neutral for main backgrounds
-  textColor: '#333333', // Dark grey for general text
-  callToAction: '#4A90E2', // Professional blue for buttons and highlights
+  primaryDark: '#2A2B2A',
+  secondaryAccent: '#5E4955',
+  lightBackground: '#F5F5F5',
+  textColor: '#333333',
+  callToAction: '#4A90E2',
   white: '#FFFFFF',
-  grayText: '#6B7280', // Tailwind's gray-500 for secondary text
+  grayText: '#6B7280',
+  success: '#10B981',
+  warning: '#F59E0B',
+  error: '#EF4444',
+};
+
+// Service type configurations
+const serviceTypes = {
+  corporate: {
+    id: 'corporate',
+    name: 'Corporate Transport',
+    icon: Building2,
+    color: '#4A90E2',
+    description: 'Professional business transportation for meetings, events, and corporate travel',
+    features: ['Executive vehicles', 'Professional drivers', 'Meeting scheduling', 'Expense tracking']
+  },
+  airport: {
+    id: 'airport',
+    name: 'Airport Transport',
+    icon: Plane,
+    color: '#10B981',
+    description: 'Reliable airport transfers with flight tracking and meet & greet service',
+    features: ['Flight tracking', 'Meet & greet', 'Luggage assistance', '24/7 availability']
+  },
+  nemt: {
+    id: 'nemt',
+    name: 'NEMT',
+    icon: Heart,
+    color: '#EF4444',
+    description: 'Non-Emergency Medical Transportation for medical appointments and healthcare needs',
+    features: ['Wheelchair accessible', 'Medical equipment transport', 'Insurance billing', 'Trained drivers']
+  },
+  pharmacy: {
+    id: 'pharmacy',
+    name: 'Pharmacy Deliveries',
+    icon: Pill,
+    color: '#F59E0B',
+    description: 'Secure and timely prescription delivery service',
+    features: ['Temperature controlled', 'Secure handling', 'Real-time tracking', 'Prescription verification']
+  }
 };
 
 // Main App Component
 const App = () => {
-  const [activeSection, setActiveSection] = useState('book'); // 'book', 'tracking', 'payment'
+  const [activeSection, setActiveSection] = useState('serviceSelection'); // 'serviceSelection', 'book', 'tracking', 'payment'
+  const [selectedServiceType, setSelectedServiceType] = useState(null);
+  const [userProfile, setUserProfile] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    serviceType: '',
+    preferences: {}
+  });
   const [bookingDetails, setBookingDetails] = useState({
     pickup: '',
     destination: '',
     date: '',
     time: '',
-    serviceType: 'Corporate Transport',
+    serviceType: '',
+    specialRequirements: '',
   });
 
-  // Placeholder for map functionality - in a real app, this would be a map library
+  // Service Selection Component
+  const ServiceSelection = () => {
+    const handleServiceSelect = (serviceType) => {
+      setSelectedServiceType(serviceType);
+      setBookingDetails(prev => ({ ...prev, serviceType: serviceType.name }));
+      setUserProfile(prev => ({ ...prev, serviceType: serviceType.id }));
+    };
+
+    const handleContinue = () => {
+      if (selectedServiceType) {
+        setActiveSection('profileSetup');
+      }
+    };
+
+    return (
+      <div className="min-h-screen bg-gray-50 py-12 px-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <h1 className="text-4xl font-bold text-gray-900 mb-4">Choose Your Transportation Service</h1>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Select the service that best fits your needs. You can always switch between services later.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            {Object.values(serviceTypes).map((service) => {
+              const IconComponent = service.icon;
+              const isSelected = selectedServiceType?.id === service.id;
+              
+              return (
+                <div
+                  key={service.id}
+                  onClick={() => handleServiceSelect(service)}
+                  className={`p-6 rounded-xl border-2 cursor-pointer transition-all duration-300 ${
+                    isSelected 
+                      ? 'border-blue-500 bg-blue-50 shadow-lg transform scale-105' 
+                      : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
+                  }`}
+                >
+                  <div className="flex items-center mb-4">
+                    <div 
+                      className="p-3 rounded-lg mr-4"
+                      style={{ backgroundColor: service.color + '20', color: service.color }}
+                    >
+                      <IconComponent className="h-8 w-8" />
+                    </div>
+                    <h3 className="text-2xl font-semibold text-gray-900">{service.name}</h3>
+                  </div>
+                  
+                  <p className="text-gray-600 mb-4 leading-relaxed">{service.description}</p>
+                  
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-gray-900">Key Features:</h4>
+                    <ul className="space-y-1">
+                      {service.features.map((feature, index) => (
+                        <li key={index} className="flex items-center text-sm text-gray-600">
+                          <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {selectedServiceType && (
+            <div className="text-center">
+              <button
+                onClick={handleContinue}
+                className="px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-200"
+              >
+                Continue with {selectedServiceType.name}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // Profile Setup Component
+  const ProfileSetup = () => {
+    const handleInputChange = (e) => {
+      const { name, value } = e.target;
+      setUserProfile(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSubmit = (e) => {
+      e.preventDefault();
+      // In a real app, this would create the user account
+      console.log('User profile created:', userProfile);
+      setActiveSection('book');
+    };
+
+    return (
+      <div className="min-h-screen bg-gray-50 py-12 px-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="bg-white rounded-xl shadow-lg p-8">
+            <div className="text-center mb-8">
+              <div className="flex items-center justify-center mb-4">
+                {selectedServiceType && React.createElement(selectedServiceType.icon, {
+                  className: "h-12 w-12",
+                  style: { color: selectedServiceType.color }
+                })}
+              </div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">Complete Your Profile</h2>
+              <p className="text-gray-600">Set up your account for {selectedServiceType?.name}</p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={userProfile.name}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="John Doe"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={userProfile.phone}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="+1 (555) 123-4567"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                <input
+                  type="email"
+                  name="email"
+                  value={userProfile.email}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="john.doe@example.com"
+                />
+              </div>
+
+              <div className="flex justify-between pt-6">
+                <button
+                  type="button"
+                  onClick={() => setActiveSection('serviceSelection')}
+                  className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors duration-200"
+                >
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  className="px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-200"
+                >
+                  Create Account & Continue
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Service Toggle Header
+  const ServiceToggleHeader = () => {
+    return (
+      <div className="bg-white shadow-sm border-b border-gray-200 p-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center space-x-6">
+            <h1 className="text-2xl font-bold text-gray-900">TransportPro</h1>
+            <div className="flex items-center space-x-4">
+              {Object.values(serviceTypes).map((service) => {
+                const IconComponent = service.icon;
+                const isActive = selectedServiceType?.id === service.id;
+                
+                return (
+                  <button
+                    key={service.id}
+                    onClick={() => {
+                      setSelectedServiceType(service);
+                      setBookingDetails(prev => ({ ...prev, serviceType: service.name }));
+                    }}
+                    className={`flex items-center px-4 py-2 rounded-lg transition-all duration-200 ${
+                      isActive 
+                        ? 'bg-blue-100 text-blue-700 border-2 border-blue-300' 
+                        : 'text-gray-600 hover:bg-gray-100'
+                    }`}
+                  >
+                    <IconComponent className="h-5 w-5 mr-2" />
+                    <span className="font-medium">{service.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          
+          <div className="flex items-center space-x-4">
+            <span className="text-sm text-gray-600">Welcome, {userProfile.name}</span>
+            <button className="text-sm text-blue-600 hover:text-blue-800">Settings</button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Placeholder for map functionality
   const MapDisplay = ({ pickup, destination }) => (
-    <div className="w-full h-64 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 text-sm border border-gray-300 shadow-inner">
-      <p>Interactive Map Placeholder</p>
-      {pickup && destination && (
-        <p className="absolute top-4 text-center">
-          From: <span className="font-semibold">{pickup || 'Point A'}</span> to:{' '}
-          <span className="font-semibold">{destination || 'Point B'}</span>
-        </p>
-      )}
-      <div className="absolute bottom-4 text-xs text-gray-600">
-        (Map integration with actual routing would go here)
+    <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center text-gray-500 border border-gray-300 relative">
+      <div className="text-center">
+        <MapPin className="h-12 w-12 mx-auto mb-2 text-gray-400" />
+        <p className="text-sm">Interactive Map</p>
+        {pickup && destination && (
+          <p className="text-xs mt-2">
+            Route: <span className="font-semibold">{pickup}</span> → <span className="font-semibold">{destination}</span>
+          </p>
+        )}
       </div>
     </div>
   );
 
-  // Booking Form Component
-  const BookingForm = ({ bookingDetails, setBookingDetails, setActiveSection }) => {
-    // Create refs for input elements to manage focus
+  // Enhanced Booking Form Component
+  const BookingForm = () => {
     const pickupInputRef = useRef(null);
     const destinationInputRef = useRef(null);
 
     const handleChange = (e) => {
-      const { name, value, selectionStart, selectionEnd } = e.target; // Capture cursor position
+      const { name, value, selectionStart, selectionEnd } = e.target;
       setBookingDetails((prev) => ({ ...prev, [name]: value }));
 
-      // Defer focus and cursor position restoration using setTimeout
-      // This ensures the DOM has updated before we try to set focus
       setTimeout(() => {
         if (name === 'pickup' && pickupInputRef.current) {
           pickupInputRef.current.focus();
-          // Restore cursor position
           if (selectionStart !== null && selectionEnd !== null) {
             pickupInputRef.current.setSelectionRange(selectionStart, selectionEnd);
           }
         } else if (name === 'destination' && destinationInputRef.current) {
           destinationInputRef.current.focus();
-          // Restore cursor position
           if (selectionStart !== null && selectionEnd !== null) {
             destinationInputRef.current.setSelectionRange(selectionStart, selectionEnd);
           }
         }
-      }, 0); // 0ms delay means it runs after current call stack clears
-    };
-
-    const handleServiceTypeChange = (type) => {
-      setBookingDetails((prev) => ({ ...prev, serviceType: type }));
+      }, 0);
     };
 
     const handleSubmit = (e) => {
       e.preventDefault();
-      // In a real app, this would send booking data to a backend
       console.log('Booking details submitted:', bookingDetails);
-      setActiveSection('tracking'); // Move to tracking after booking
+      setActiveSection('tracking');
+    };
+
+    const getServiceSpecificFields = () => {
+      if (!selectedServiceType) return null;
+
+      switch (selectedServiceType.id) {
+        case 'corporate':
+          return (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Meeting/Event Details</label>
+                <input
+                  type="text"
+                  name="specialRequirements"
+                  value={bookingDetails.specialRequirements}
+                  onChange={handleChange}
+                  placeholder="e.g., Board meeting at 10 AM, 5 passengers"
+                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400"
+                />
+              </div>
+            </div>
+          );
+        case 'airport':
+          return (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Flight Information</label>
+                <input
+                  type="text"
+                  name="specialRequirements"
+                  value={bookingDetails.specialRequirements}
+                  onChange={handleChange}
+                  placeholder="e.g., Flight AA123, Terminal 2, 2 bags"
+                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400"
+                />
+              </div>
+            </div>
+          );
+        case 'nemt':
+          return (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Medical Requirements</label>
+                <textarea
+                  name="specialRequirements"
+                  value={bookingDetails.specialRequirements}
+                  onChange={handleChange}
+                  placeholder="e.g., Wheelchair accessible, oxygen tank, mobility assistance needed"
+                  rows={3}
+                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400"
+                />
+              </div>
+            </div>
+          );
+        case 'pharmacy':
+          return (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Delivery Instructions</label>
+                <input
+                  type="text"
+                  name="specialRequirements"
+                  value={bookingDetails.specialRequirements}
+                  onChange={handleChange}
+                  placeholder="e.g., Refrigerated medication, deliver to front desk"
+                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400"
+                />
+              </div>
+            </div>
+          );
+        default:
+          return null;
+      }
     };
 
     return (
-      <form onSubmit={handleSubmit} className="p-6 bg-white rounded-lg shadow-md">
-        <h2 className="text-2xl font-bold mb-6 text-center" style={{ color: colors.textColor }}>Book Your Ride</h2>
+      <div className="max-w-4xl mx-auto p-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">
+              Book Your {selectedServiceType?.name}
+            </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <div>
-            <label htmlFor="pickup" className="block text-sm font-medium text-gray-700 mb-1">
-              <MapPin className="inline-block w-4 h-4 mr-1 text-gray-500" />Pick-up Location
-            </label>
-            <input
-              type="text"
-              id="pickup"
-              name="pickup"
-              value={bookingDetails.pickup}
-              onChange={handleChange}
-              placeholder="e.g., 123 Main St, City"
-              required
-              ref={pickupInputRef} // Attach ref
-              className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200"
-            />
-          </div>
-          <div>
-            <label htmlFor="destination" className="block text-sm font-medium text-gray-700 mb-1">
-              <MapPin className="inline-block w-4 h-4 mr-1 text-gray-500" />Destination
-            </label>
-            <input
-              type="text"
-              id="destination"
-              name="destination"
-              value={bookingDetails.destination}
-              onChange={handleChange}
-              placeholder="e.g., 456 Oak Ave, City"
-              required
-              ref={destinationInputRef} // Attach ref
-              className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200"
-            />
-          </div>
-        </div>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="pickup" className="block text-sm font-medium text-gray-700 mb-1">
+                    <MapPin className="inline-block w-4 h-4 mr-1 text-gray-500" />Pick-up Location
+                  </label>
+                  <input
+                    type="text"
+                    id="pickup"
+                    name="pickup"
+                    value={bookingDetails.pickup}
+                    onChange={handleChange}
+                    placeholder="e.g., 123 Main St, City"
+                    required
+                    ref={pickupInputRef}
+                    className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="destination" className="block text-sm font-medium text-gray-700 mb-1">
+                    <MapPin className="inline-block w-4 h-4 mr-1 text-gray-500" />Destination
+                  </label>
+                  <input
+                    type="text"
+                    id="destination"
+                    name="destination"
+                    value={bookingDetails.destination}
+                    onChange={handleChange}
+                    placeholder="e.g., 456 Oak Ave, City"
+                    required
+                    ref={destinationInputRef}
+                    className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200"
+                  />
+                </div>
+              </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <div>
-            <label htmlFor="date" className="block text-sm font-medium text-gray-700 mb-1">
-              <Calendar className="inline-block w-4 h-4 mr-1 text-gray-500" />Date
-            </label>
-            <input
-              type="date"
-              id="date"
-              name="date"
-              value={bookingDetails.date}
-              onChange={handleChange}
-              required
-              className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200"
-            />
-          </div>
-          <div>
-            <label htmlFor="time" className="block text-sm font-medium text-gray-700 mb-1">
-              <Clock className="inline-block w-4 h-4 mr-1 text-gray-500" />Time
-            </label>
-            <input
-              type="time"
-              id="time"
-              name="time"
-              value={bookingDetails.time}
-              onChange={handleChange}
-              required
-              className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200"
-            />
-          </div>
-        </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="date" className="block text-sm font-medium text-gray-700 mb-1">
+                    <Calendar className="inline-block w-4 h-4 mr-1 text-gray-500" />Date
+                  </label>
+                  <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    value={bookingDetails.date}
+                    onChange={handleChange}
+                    required
+                    className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="time" className="block text-sm font-medium text-gray-700 mb-1">
+                    <Clock className="inline-block w-4 h-4 mr-1 text-gray-500" />Time
+                  </label>
+                  <input
+                    type="time"
+                    id="time"
+                    name="time"
+                    value={bookingDetails.time}
+                    onChange={handleChange}
+                    required
+                    className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200"
+                  />
+                </div>
+              </div>
 
-        <div className="mb-6">
-          <label htmlFor="serviceType" className="block text-sm font-medium text-gray-700 mb-2">
-            <Car className="inline-block w-4 h-4 mr-1 text-gray-500" />Service Type
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <button
-              type="button"
-              onClick={() => handleServiceTypeChange('Corporate Transport')}
-              className={`flex flex-col items-center justify-center p-4 rounded-lg border-2 ${
-                bookingDetails.serviceType === 'Corporate Transport' ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-white'
-              } hover:border-blue-400 transition duration-200`}
-            >
-              <Briefcase className="w-6 h-6 mb-2" style={{ color: colors.callToAction }} />
-              <span className="text-sm font-medium text-center" style={{ color: colors.textColor }}>Corporate Transport</span>
-              <p className="text-xs text-gray-500 text-center">Professional rides in and around the city.</p>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleServiceTypeChange('Airport')}
-              className={`flex flex-col items-center justify-center p-4 rounded-lg border-2 ${
-                bookingDetails.serviceType === 'Airport' ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-white'
-              } hover:border-blue-400 transition duration-200`}
-            >
-              <Plane className="w-6 h-6 mb-2" style={{ color: colors.callToAction }} />
-              <span className="text-sm font-medium text-center" style={{ color: colors.textColor }}>Airport</span>
-              <p className="text-xs text-gray-500 text-center">Get to the airport on time for your flights.</p>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleServiceTypeChange('NEMT')}
-              className={`flex flex-col items-center justify-center p-4 rounded-lg border-2 ${
-                bookingDetails.serviceType === 'NEMT' ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-white'
-              } hover:border-blue-400 transition duration-200`}
-            >
-              <PlusCircle className="w-6 h-6 mb-2" style={{ color: colors.callToAction }} />
-              <span className="text-sm font-medium text-center" style={{ color: colors.textColor }}>NEMT</span>
-              <p className="text-xs text-gray-500 text-center">Non-Emergency Medical Transportation.</p>
-            </button>
+              {getServiceSpecificFields()}
+
+              <button
+                type="submit"
+                className="w-full py-3 px-6 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center justify-center"
+              >
+                <Car className="w-5 h-5 mr-2" />
+                Book {selectedServiceType?.name}
+              </button>
+            </form>
+          </div>
+
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h3 className="text-xl font-semibold mb-4 text-gray-800">Route Preview</h3>
+            <MapDisplay pickup={bookingDetails.pickup} destination={bookingDetails.destination} />
+            
+            {selectedServiceType && (
+              <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+                <h4 className="font-semibold text-gray-800 mb-2">Service Benefits:</h4>
+                <ul className="space-y-1 text-sm text-gray-600">
+                  {selectedServiceType.features.map((feature, index) => (
+                    <li key={index} className="flex items-center">
+                      <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
-
-        <button
-          type="submit"
-          className="w-full py-3 px-6 rounded-md text-white font-semibold shadow-lg hover:shadow-xl transition duration-300"
-          style={{ backgroundColor: colors.callToAction }}
-        >
-          Book Ride
-        </button>
-      </form>
-    );
-  };
-
-  // Tracking Display Component
-  const TrackingDisplay = ({ bookingDetails, setActiveSection }) => {
-    // Mock tracking data
-    const [driverStatus, setDriverStatus] = useState('On the way');
-    const [eta, setEta] = useState('Est. arrival 11:30 AM');
-
-    useEffect(() => {
-      // Simulate real-time updates
-      const timer = setTimeout(() => {
-        // In a real app, this would fetch live data
-        // For demo, we'll just show a static message
-      }, 5000);
-      return () => clearTimeout(timer);
-    }, []);
-
-    return (
-      <div className="p-6 bg-white rounded-lg shadow-md text-center">
-        <h2 className="text-2xl font-bold mb-6" style={{ color: colors.textColor }}>Tracking Your Ride</h2>
-        <MapDisplay pickup={bookingDetails.pickup} destination={bookingDetails.destination} />
-        <div className="mt-6 text-lg font-medium" style={{ color: colors.textColor }}>
-          Driver Status: <span className="font-semibold" style={{ color: colors.callToAction }}>{driverStatus}</span>
-        </div>
-        <div className="text-md text-gray-600 mb-6">{eta}</div>
-        <button
-          onClick={() => setActiveSection('payment')}
-          className="w-full py-3 px-6 rounded-md text-white font-semibold shadow-lg hover:shadow-xl transition duration-300"
-          style={{ backgroundColor: colors.callToAction }}
-        >
-          Proceed to Payment
-        </button>
       </div>
     );
   };
 
-  // Payment Form Component
-  const PaymentForm = ({ setActiveSection }) => {
-    const [paymentDetails, setPaymentDetails] = useState({
-      cardNumber: '',
-      expiry: '',
-      cvc: '',
-    });
-    const [paymentStatus, setPaymentStatus] = useState('');
-
-    const handleChange = (e) => {
-      const { name, value } = e.target;
-      setPaymentDetails((prev) => ({ ...prev, [name]: value }));
-    };
-
-    const handlePayment = (e) => {
-      e.preventDefault();
-      // Simulate payment processing
-      setPaymentStatus('Processing payment...');
-      setTimeout(() => {
-        setPaymentStatus('Payment successful!');
-        // In a real app, clear form or navigate to confirmation
-        // For now, just reset for demo
-        setPaymentDetails({ cardNumber: '', expiry: '', cvc: '' });
-      }, 2000);
-    };
-
-    return (
-      <div className="p-6 bg-white rounded-lg shadow-md">
-        <h2 className="text-2xl font-bold mb-6 text-center" style={{ color: colors.textColor }}>Payment</h2>
-        <form onSubmit={handlePayment}>
-          <div className="mb-4">
-            <label htmlFor="cardNumber" className="block text-sm font-medium text-gray-700 mb-1">
-              <CreditCard className="inline-block w-4 h-4 mr-1 text-gray-500" />Card Number
-            </label>
-            <input
-              type="text"
-              id="cardNumber"
-              name="cardNumber"
-              value={paymentDetails.cardNumber}
-              onChange={handleChange}
-              placeholder="•••• •••• •••• ••••"
-              required
-              className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            <div>
-              <label htmlFor="expiry" className="block text-sm font-medium text-gray-700 mb-1">
-                MM/YY
-              </label>
-              <input
-                type="text"
-                id="expiry"
-                name="expiry"
-                value={paymentDetails.expiry}
-                onChange={handleChange}
-                placeholder="MM/YY"
-                required
-                className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200"
-              />
-            </div>
-            <div>
-              <label htmlFor="cvc" className="block text-sm font-medium text-gray-700 mb-1">
-                CVC
-              </label>
-              <input
-                type="text"
-                id="cvc"
-                name="cvc"
-                value={paymentDetails.cvc}
-                onChange={handleChange}
-                placeholder="•••"
-                required
-                className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:border-transparent transition duration-200"
-              />
-            </div>
-          </div>
-          <button
-            type="submit"
-            className="w-full py-3 px-6 rounded-md text-white font-semibold shadow-lg hover:shadow-xl transition duration-300"
-            style={{ backgroundColor: colors.callToAction }}
-          >
-            Pay $25.00
-          </button>
-        </form>
-        {paymentStatus && (
-          <p className="mt-4 text-center font-medium" style={{ color: paymentStatus.includes('successful') ? 'green' : 'red' }}>
-            {paymentStatus}
-          </p>
-        )}
+  // Simple tracking component
+  const TrackingSection = () => (
+    <div className="max-w-4xl mx-auto p-6">
+      <div className="bg-white rounded-lg shadow-md p-6 text-center">
+        <h2 className="text-2xl font-bold mb-4 text-gray-800">Booking Confirmed!</h2>
+        <p className="text-gray-600 mb-4">Your {selectedServiceType?.name} has been booked successfully.</p>
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+          <p className="text-green-800 font-semibold">Booking ID: #TRP-{Math.random().toString(36).substr(2, 9).toUpperCase()}</p>
+        </div>
         <button
           onClick={() => setActiveSection('book')}
-          className="mt-4 w-full py-2 px-4 rounded-md text-sm font-medium border border-gray-300 hover:bg-gray-100 transition duration-200"
-          style={{ color: colors.textColor }}
+          className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200"
         >
-          Back to Booking
+          Book Another Ride
         </button>
       </div>
-    );
-  };
+    </div>
+  );
+
+  // Main render logic
+  if (activeSection === 'serviceSelection') {
+    return <ServiceSelection />;
+  }
+
+  if (activeSection === 'profileSetup') {
+    return <ProfileSetup />;
+  }
 
   return (
-    <div className="min-h-screen flex flex-col items-center p-4" style={{ backgroundColor: colors.lightBackground, fontFamily: 'Inter, sans-serif' }}>
-      {/* Header */}
-      <header className="w-full max-w-4xl bg-white rounded-lg shadow-md p-4 mb-8 flex flex-col sm:flex-row sm:justify-between items-center">
-        <div className="flex justify-center sm:justify-start items-center mb-4 sm:mb-0 w-full sm:w-auto h-20 sm:h-24"> {/* Logo container with explicit height */}
-          {/* User's SVG Logo */}
-          <div className="w-full h-full flex items-center justify-center"> {/* SVG wrapper, w-full h-full to fill parent */}
-            <svg width="100%" height="100%" viewBox="15 80 185 105" version="1.1" id="svg1" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" preserveAspectRatio="xMidYMid meet">
-              <defs id="defs1" />
-              <g id="layer1">
-                <path id="path149" style={{fill:'#2e2e2e',fillOpacity:1,fillRule:'evenodd',strokeWidth:3.09847,paintOrder:'stroke markers fill'}} d="M 27.6682,81.297834 15.598067,92.53133 27.6682,103.79658 V 99.296827 H 59.585331 L 27.557768,124.0456 v 3.74984 13.49925 h 49.497558 v 15.15387 h -4.499751 l 11.826023,14.84456 10.672686,-14.84456 H 90.554578 V 99.256203 c 1.066747,0.09962 5.216278,-0.535992 9.077885,1.627427 4.448997,2.4925 7.417627,7.29224 7.417567,12.75678 -0.0354,7.64144 -5.81874,13.61242 -13.437715,14.19824 v 13.52041 c 15.039405,-0.52111 26.859695,-12.67022 26.888035,-27.71865 1e-4,-10.37715 -5.65169,-19.434307 -14.04486,-24.261236 C 99.874423,85.594396 93.566323,85.797566 89.968648,85.797579 H 77.368057 77.055326 27.6682 Z m -0.875826,10.542519 h 0.765652 64.215973 c 11.668481,0 18.378501,4.568333 21.558281,10.580287 3.17978,6.01198 2.89379,13.3186 1.06951,18.91573 -2.30775,7.08032 -7.75311,12.09174 -15.780493,13.54102 l -0.135597,0.0247 v -1.55963 c 7.46934,-1.39296 12.31692,-5.90378 14.46063,-12.48067 1.71581,-5.26429 1.95243,-12.20582 -0.96683,-17.7252 -2.91921,-5.519376 -8.92918,-9.765998 -20.205501,-9.765998 h -6.83498 v 67.321728 0.10272 H 83.4089 v -0.10272 -25.75534 H 31.715872 v -7.28537 L 75.26622,93.370542 H 27.558026 26.792435 Z m 50.948762,1.530151 -44.493994,35.024066 v 5.01104 H 83.4089 V 93.370504 Z m -0.68581,9.170306 v 25.25463 H 44.691258 Z" />
-                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 188.7543,172.11863 h 3.15605 l 4.5412,7.97779 h 0.0351 v -7.97779 h 2.84044 v 12.48393 h -3.12098 l -4.57627,-7.85506 h -0.035 v 7.85506 h -2.84045 z" id="path150" />
-                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 183.7353,178.36059 c 0,-0.49094 -0.0584,-0.97019 -0.17534,-1.43775 -0.11688,-0.47925 -0.30391,-0.9059 -0.56107,-1.27996 -0.24546,-0.37404 -0.57276,-0.67212 -0.98188,-0.8942 -0.40912,-0.23379 -0.90006,-0.35068 -1.47282,-0.35068 -0.45587,0 -0.88253,0.076 -1.27995,0.22793 -0.38574,0.15196 -0.71888,0.38574 -0.99942,0.70135 -0.28054,0.3156 -0.50263,0.72472 -0.66628,1.22735 -0.16365,0.50263 -0.24547,1.10462 -0.24547,1.80596 0,0.45588 0.0467,0.91759 0.14027,1.38516 0.1052,0.46756 0.28054,0.89421 0.52601,1.27995 0.24547,0.38574 0.57276,0.70135 0.98188,0.94682 0.40912,0.23378 0.92343,0.35066 1.54296,0.35066 0.57276,0 1.0637,-0.11688 1.47282,-0.35066 0.40912,-0.23379 0.73642,-0.5377 0.98188,-0.91175 0.25716,-0.37405 0.44419,-0.79486 0.56107,-1.26242 0.1169,-0.47926 0.17534,-0.95851 0.17534,-1.43776 z m 3.12098,0 c 0,0.87668 -0.14611,1.71245 -0.43834,2.50731 -0.28053,0.79486 -0.68965,1.4962 -1.22735,2.10403 -0.53769,0.60783 -1.19813,1.09293 -1.98129,1.4553 -0.78317,0.35066 -1.67154,0.526 -2.66511,0.526 -0.99357,0 -1.88194,-0.17534 -2.66511,-0.526 -0.78316,-0.36237 -1.4436,-0.84747 -1.9813,-1.4553 -0.53769,-0.60783 -0.95266,-1.30917 -1.24488,-2.10403 -0.28054,-0.79486 -0.42081,-1.63063 -0.42081,-2.50731 0,-0.87668 0.14027,-1.71245 0.42081,-2.5073 0.29222,-0.79486 0.70719,-1.4962 1.24488,-2.10404 0.5377,-0.60783 1.19814,-1.08708 1.9813,-1.43775 0.78317,-0.36236 1.67154,-0.54354 2.66511,-0.54354 0.99357,0 1.88194,0.18118 2.66511,0.54354 0.78316,0.35067 1.4436,0.82992 1.98129,1.43775 0.5377,0.60784 0.94682,1.30918 1.22735,2.10404 0.29222,0.79485 0.43834,1.63062 0.43834,2.5073 z" id="path151" />
-                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 169.2131,172.11863 h 3.12098 v 12.48393 h -3.12098 z" id="path152" />
-                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 158.12749,172.11863 h 9.64348 v 2.41964 h -3.26125 v 10.06429 h -3.12098 v -10.06429 h -3.26125 z" id="path153" />
-                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 151.19732,172.11863 h 3.22618 l 4.71654,12.48393 h -3.34891 l -0.63122,-1.96377 h -4.61134 l -0.6312,1.96377 h -3.33139 z m 3.20864,8.20572 -1.54295,-5.15488 h -0.035 l -1.54296,5.15488 z" id="path154" />
-                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 137.95506,172.11863 h 9.64348 v 2.41964 h -3.26124 v 10.06429 h -3.12099 v -10.06429 h -3.26125 z" id="path155" />
-                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 129.70989,177.79952 h 2.85797 c 0.50263,-0.0117 0.9059,-0.14613 1.20982,-0.40328 0.30391,-0.26885 0.45587,-0.6955 0.45587,-1.27995 0,-0.58446 -0.15196,-1.00526 -0.45587,-1.26242 -0.30392,-0.26885 -0.70719,-0.40911 -1.20982,-0.4208 h -2.85797 z m -3.12099,-5.68089 h 6.24196 c 1.40269,0 2.50730,0.33314 3.31386,0.99941 0.80654,0.66628 1.20981,1.70077 1.20981,3.10345 0,0.80655 -0.23378,1.51374 -0.70134,2.12157 -0.46756,0.59614 -1.09293,1.0111 -1.87610,1.24489 l 2.85798,5.01461 h -3.48919 l -2.4547,-4.48861 h -1.98129 v 4.48861 h -3.12099 z" id="path156" />
-                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 121.74374,178.36059 c 0,-0.49094 -0.0584,-0.97019 -0.17533,-1.43775 -0.11689,-0.47925 -0.30392,-0.9059 -0.56107,-1.27996 -0.24548,-0.37404 -0.57277,-0.67212 -0.98189,-0.8942 -0.40912,-0.23379 -0.90006,-0.35068 -1.47282,-0.35068 -0.45587,0 -0.88253,0.076 -1.27996,0.22793 -0.38573,0.15196 -0.71887,0.38574 -0.99941,0.70135 -0.28054,0.3156 -0.50262,0.72472 -0.66628,1.22735 -0.16364,0.50263 -0.24546,1.10462 -0.24546,1.80596 0,0.45588 0.0467,0.91759 0.14026,1.38516 0.1052,0.46756 0.28054,0.89421 0.52601,1.27995 0.24547,0.38574 0.57276,0.70135 0.98188,0.94682 0.40912,0.23378 0.92344,0.35066 1.54296,0.35066 0.57276,0 1.0637,-0.11688 1.47282,-0.35066 0.40912,-0.23379 0.73641,-0.5377 0.98189,-0.91175 0.25715,-0.37405 0.44418,-0.79486 0.56107,-1.26242 0.11689,-0.47926 0.17533,-0.95851 0.17533,-1.43776 z m 3.12099,0 c 0,0.87668 -0.14612,1.71245 -0.43834,2.50731 -0.28054,0.79486 -0.68966,1.4962 -1.22735,2.10403 -0.5377,0.60783 -1.19814,1.09293 -1.9813,1.4553 -0.78317,0.35066 -1.67154,0.526 -2.66511,0.526 -0.99357,0 -1.88195,-0.17534 -2.66511,-0.526 -0.78316,-0.36237 -1.4436,-0.84747 -1.98129,-1.4553 -0.5377,-0.60783 -0.95266,-1.30917 -1.24489,-2.10403 -0.28054,-0.79486 -0.42081,-1.63063 -0.42081,-2.50731 0,-0.87668 0.14027,-1.71245 0.42081,-2.5073 0.29223,-0.79486 0.70719,-1.4962 1.24489,-2.10404 0.53769,-0.60783 1.19813,-1.08708 1.98129,-1.43775 0.78316,-0.36236 1.67154,-0.54354 2.66511,-0.54354 0.99357,0 1.88194,0.18118 2.66511,0.54354 0.78316,0.35067 1.4436,0.82992 1.9813,1.43775 0.53769,0.60784 0.94681,1.30918 1.22735,2.10404 0.29222,0.79485 0.43834,1.63062 0.43834,2.5073 z" id="path157" />
-                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 103.53947,178.25539 h 2.63004 c 0.35067,0 0.64875,-0.0526 0.89422,-0.1578 0.24547,-0.1052 0.44418,-0.24547 0.59614,-0.4208 0.15195,-0.17534 0.263,-0.37406 0.33314,-0.59615 0.0701,-0.23379 0.1052,-0.47341 0.1052,-0.71888 0,-0.63121 -0.1578,-1.11046 -0.47341,-1.43775 -0.3156,-0.3273 -0.82992,-0.49094 -1.54296,-0.49094 h -2.54237 z m -3.12098,-6.13676 h 6.18936 c 0.84162,0 1.55465,0.10521 2.13911,0.3156 0.58445,0.21041 1.05785,0.50263 1.42021,0.87668 0.37405,0.37406 0.64291,0.81824 0.80655,1.33256 0.16365,0.51432 0.24547,1.08124 0.24547,1.70076 0,0.42081 -0.0701,0.87668 -0.2104,1.36762 -0.14027,0.49094 -0.40328,0.94682 -0.78902,1.36762 -0.38574,0.42081 -0.91759,0.77732 -1.59555,1.06955 -0.67796,0.28054 -1.54881,0.42081 -2.61251,0.42081 h -2.43717 v 4.03273 h -3.15605 z" id="path158" />
-                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 91.695386,178.25539 h 2.630045 c 0.350667,0 0.648744,-0.0526 0.894217,-0.1578 0.245467,-0.1052 0.444182,-0.24547 0.596139,-0.4208 0.151952,-0.17534 0.263004,-0.37406 0.33314,-0.59615 0.07013,-0.23379 0.105205,-0.47341 0.105205,-0.71888 0,-0.63121 -0.15781,-1.11046 -0.473413,-1.43775 -0.315604,-0.3273 -0.829923,-0.49094 -1.542956,-0.49094 h -2.542377 z m -3.120979,-6.13676 h 6.189364 c 0.841612,0 1.55465,0.10521 2.139105,0.3156 0.584444,0.21041 1.057858,0.50263 1.420219,0.87668 0.374046,0.37406 0.642902,0.81824 0.806543,1.33256 0.163647,0.51432 0.245473,1.08124 0.245473,1.70076 0,0.42081 -0.07014,0.87668 -0.210409,1.36762 -0.140268,0.49094 -0.403272,0.94682 -0.789012,1.36762 -0.38574,0.42081 -0.91759,0.77732 -1.595555,1.06955 -0.677966,0.28054 -1.548803,0.42081 -2.612503,0.42081 h -2.437177 v 4.03273 h -3.156048 z" id="path159" />
-                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 82.838043,172.11863 h 3.120979 v 12.48393 h -3.120979 z" id="path160" />
-                <path style={{fontWeight:900,fontSize:31.8527,lineHeight:'5.79e-06',fontFamily:'AkzidenzGrotesk',fontSpecification:'AkzidenzGrotesk Heavy',textAlign:'center',letterSpacing:0.0398159,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.365284}} d="m 80.940036,182.18292 v 2.41964 H 70.227005 v -2.33198 l 6.943308,-7.73231 h -6.943349 v -2.41964 h 10.74814 v 2.43717 l -6.855639,7.62712 z" id="path161" />
-                <path id="path162" style={{fontWeight:'bold',fontSize:58.0571,lineHeight:'5.79e-06',fontFamily:'BD Lifeless Grotesk',fontSpecification:'BD Lifeless Grotesk Bold',textAlign:'center',letterSpacing:0.0725714,textAnchor:'middle',fill:'#2e2e2e',fillOpacity:1,strokeWidth:0.11342}} d="m 22.377502,133.93974 c -2.095641,0 -3.801485,1.70589 -3.801485,3.80161 0,2.09576 1.705844,3.80168 3.801485,3.80168 2.095825,0 3.801911,-1.70595 3.801911,-3.80168 0,-2.09572 -1.706086,-3.80161 -3.801911,-3.80161 z m 0,0.65642 c 1.741031,0 3.145477,1.4042 3.145477,3.14519 0,1.74099 -1.404446,3.14527 -3.145477,3.14527 -1.740881,0 -3.145232,-1.40428 -3.145232,-3.14527 0,-1.74099 1.404351,-3.14519 3.145232,-3.14519 z m -1.624947,1.23974 v 3.81094 h 0.925558 V 138.215 h 0.560782 l 0.811139,1.43184 h 0.952739 l -0.89832,-1.57881 c 0.500829,-0.10337 0.740396,-0.55529 0.740396,-1.02349 0,-0.72408 -0.549891,-1.20864 -1.39364,-1.20864 z m 0.925558,0.70226 h 0.517293 c 0.462728,-0.005 0.724055,0.15249 0.724055,0.52813 0,0.37021 -0.196169,0.59343 -0.724055,0.59343 h -0.517293 z" />
-              </g>
-            </svg>
-          </div>
-        </div>
-        <nav className="flex flex-col sm:flex-row w-full sm:w-auto space-y-2 sm:space-y-0 sm:space-x-4 items-center">
-          <button
-            onClick={() => setActiveSection('book')}
-            className={`py-2 px-4 rounded-md font-medium ${
-              activeSection === 'book' ? 'bg-blue-100 text-blue-700' : 'text-gray-700 hover:bg-gray-100'
-            } transition duration-200`}
-          >
-            Book a Ride
-          </button>
-          <button
-            onClick={() => setActiveSection('tracking')}
-            className={`py-2 px-4 rounded-md font-medium ${
-              activeSection === 'tracking' ? 'bg-blue-100 text-blue-700' : 'text-gray-700 hover:bg-gray-100'
-            } transition duration-200`}
-          >
-            Tracking
-          </button>
-          <button
-            onClick={() => setActiveSection('payment')}
-            className={`py-2 px-4 rounded-md font-medium ${
-              activeSection === 'payment' ? 'bg-blue-100 text-blue-700' : 'text-gray-700 hover:bg-gray-100'
-            } transition duration-200`}
-          >
-            Payment
-          </button>
-        </nav>
-      </header>
-
-      {/* Main Content Area */}
-      <main className="w-full max-w-4xl">
-        {activeSection === 'book' && (
-          <BookingForm
-            bookingDetails={bookingDetails}
-            setBookingDetails={setBookingDetails}
-            setActiveSection={setActiveSection}
-          />
-        )}
-        {activeSection === 'tracking' && (
-          <TrackingDisplay bookingDetails={bookingDetails} setActiveSection={setActiveSection} />
-        )}
-        {activeSection === 'payment' && (
-          <PaymentForm setActiveSection={setActiveSection} />
-        )}
-      </main>
+    <div className="min-h-screen bg-gray-50">
+      <ServiceToggleHeader />
+      <div className="pt-4">
+        {activeSection === 'book' && <BookingForm />}
+        {activeSection === 'tracking' && <TrackingSection />}
+      </div>
     </div>
   );
 };
