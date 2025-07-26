@@ -33,6 +33,7 @@ export const users = pgTable("users", {
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role").notNull().default("viewer"), // admin, manager, viewer
+  accountType: varchar("account_type").notNull().default("Corporate Transport"), // Corporate Transport, Airport Transport, NEMT, Pharmacy Deliveries
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -174,6 +175,10 @@ export const activitiesRelations = relations(activities, ({ one }) => ({
 export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
   updatedAt: true,
+});
+
+export const updateUserAccountTypeSchema = z.object({
+  accountType: z.enum(["Corporate Transport", "Airport Transport", "NEMT", "Pharmacy Deliveries"]),
 });
 
 export const insertProjectSchema = createInsertSchema(projects).omit({
