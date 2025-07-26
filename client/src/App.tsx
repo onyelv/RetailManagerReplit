@@ -8,7 +8,7 @@ const colors = {
   secondaryAccent: '#5E4955', // Eggplant, a subtle accent
   lightBackground: '#F5F5F5', // Light neutral for main backgrounds
   textColor: '#333333', // Dark grey for general text
-  callToAction: '#4A90E2', // Professional blue for buttons and highlights
+  callToAction: '#272938', // Professional dark blue for buttons and highlights
   white: '#FFFFFF',
   grayText: '#6B7280', // Tailwind's gray-500 for secondary text
 };
