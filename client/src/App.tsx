@@ -46,31 +46,9 @@ const App = () => {
 
   // Booking Form Component
   const BookingForm = ({ bookingDetails, setBookingDetails, setActiveSection, currentAccountType }) => {
-    // Create refs for input elements to manage focus
-    const pickupInputRef = useRef(null);
-    const destinationInputRef = useRef(null);
-
     const handleChange = (e) => {
-      const { name, value, selectionStart, selectionEnd } = e.target; // Capture cursor position
+      const { name, value } = e.target;
       setBookingDetails((prev) => ({ ...prev, [name]: value }));
-
-      // Defer focus and cursor position restoration using setTimeout
-      // This ensures the DOM has updated before we try to set focus
-      setTimeout(() => {
-        if (name === 'pickup' && pickupInputRef.current) {
-          pickupInputRef.current.focus();
-          // Restore cursor position
-          if (selectionStart !== null && selectionEnd !== null) {
-            pickupInputRef.current.setSelectionRange(selectionStart, selectionEnd);
-          }
-        } else if (name === 'destination' && destinationInputRef.current) {
-          destinationInputRef.current.focus();
-          // Restore cursor position
-          if (selectionStart !== null && selectionEnd !== null) {
-            destinationInputRef.current.setSelectionRange(selectionStart, selectionEnd);
-          }
-        }
-      }, 0); // 0ms delay means it runs after current call stack clears
     };
 
     const handleServiceTypeChange = (type) => {
@@ -95,7 +73,6 @@ const App = () => {
               {currentAccountType === 'Pharmacy Deliveries' ? 'Pharmacy Location' : 'Pickup Location'}
             </label>
             <input
-              ref={pickupInputRef}
               type="text"
               id="pickup"
               name="pickup"
@@ -113,7 +90,6 @@ const App = () => {
               {currentAccountType === 'Pharmacy Deliveries' ? 'Delivery Address' : 'Destination'}
             </label>
             <input
-              ref={destinationInputRef}
               type="text"
               id="destination"
               name="destination"
